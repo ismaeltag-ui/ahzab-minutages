@@ -1,0 +1,33 @@
+{
+  "recitation": "aligne-bentahar",
+  "nom": "aligne-bentahar",
+  "riwaya": "hafs",
+  "comptage": "kufi",
+  "source": {
+    "nom": "alignement forcé ahzab-minutages",
+    "modele": "obadx/muaalem-model-v3_2",
+    "texte": "quran-transcript (uthmani, Hafs, madd 4)"
+  },
+  "niveau": "aligne",
+  "production": "alignement CTC sur le texte, frontières affinées dans l'écart",
+  "passes": {
+    "060": {
+      "versets": [
+        1,
+        13
+      ],
+      "audio_s": 642.8,
+      "calcul_s": 909.8,
+      "emissions_s": 902.5,
+      "ouverture": [
+        "basmala"
+      ]
+    }
+  },
+  "vitesse": {
+    "060": {
+      "audio_s": 642.8,
+      "calcul_s": 909.8
+    }
+  }
+}

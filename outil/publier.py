@@ -39,6 +39,7 @@ APPLICATION = {
     "aligne-badr": "Badr at-Turki",
     "qua-mustafa_ismail_mp3quran": "Mustafa Ismail, murattal",
     "aligne-kalbani": "Adel Al-Kalbani (mp3quran, que personne ne minute ; 2026-10-18)",
+    "aligne-bentahar": "Ibrahim Bentahar, sourate 60 seulement (fichier de sa chaîne, déposé en publication GitHub audio-bentahar ; 2026-12-10)",
     # Warsh.
     "qua-mohammed_saayed_warsh_mp3quran": "Mohammad Saayed (remplace la table mp3quran 134, d'un autre enregistrement)",
     "qua-abdulbasit_abdulsamad_warsh_qdc": "AbdelBasset en Warsh, lecture continue",
