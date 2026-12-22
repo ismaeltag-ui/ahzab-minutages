@@ -6,11 +6,11 @@ sons des vidéos, déjà téléchargés dans `cache/bentahar/` avec `manifeste.j
 64 kbit/s, puis `quran-word-align` (Voltaro Studio, licence MIT) place les mots.
 
     py -m outil.bentahar sons  [hafs|warsh]   # → cache/bentahar/mp3/<lecture>/<sss>.mp3
-    py -m outil.bentahar mots  <exécutable quran-word-align> [hafs|warsh]
-    py -m outil.bentahar tables               # → donnees/voltaro-bentahar[-warsh]/
 
-Une sourate publiée en morceaux (4 et 6) se passe des annonces : chaque morceau
-est aligné seul, coupé à ses versets, puis collé.
+puis `outil/aligner_mots.py bentahar bentahar-warsh` et `outil.voltaro convertir
+voltaro-bentahar voltaro-bentahar-warsh`. Ne sont converties que les sourates que
+le dépôt `ahzab-audio` sert : il est plein (150 Mo au plus chez jsDelivr). Les 4
+et 6, publiées en morceaux, restent à couper à leurs versets et à coller.
 """
 
 from __future__ import annotations
@@ -55,31 +55,8 @@ def sons(lecture: str) -> None:
     print(lecture, len(faits), "sons sur", len(travaux(lecture)), flush=True)
 
 
-def mots(outil: str, lecture: str) -> None:
-    def un(t: tuple[Path, Path, int, int]) -> str | None:
-        _, mp3, s, a = t
-        dossier = BASE / "mots" / lecture / mp3.stem
-        if (dossier / f"{s:03d}.json").exists() or not mp3.exists():
-            return None
-        p = subprocess.run(
-            [outil, "file", str(mp3), str(s), "--from-ayah", str(a), "--riwayah", lecture, "--out", str(dossier)],
-            capture_output=True, text=True, encoding="utf-8", errors="replace",
-        )
-        return f"{mp3.stem} : {p.stderr[-300:]}" if p.returncode else None
-
-    # les plus courtes d'abord : on voit vite si quelque chose cloche
-    for t in sorted(travaux(lecture), key=lambda t: t[1].stat().st_size if t[1].exists() else 0):
-        note = un(t)
-        if note:
-            print(note, flush=True)
-    print(lecture, "aligné", flush=True)
-
-
 if __name__ == "__main__":
     quoi, *reste = sys.argv[1:]
     if quoi == "sons":
         for l in reste or ["hafs", "warsh"]:
             sons(l)
-    elif quoi == "mots":
-        for l in reste[1:] or ["warsh", "hafs"]:
-            mots(reste[0], l)

@@ -116,6 +116,8 @@ APPLICATION = {
     "voltaro-deban-shuba": "Ahmed Deban",
     # Alignées ici avec le même outil (`outil/aligner_mots.py`).
     "voltaro-achoura-warsh": "Abdul Muttalib Ibn Achoura, 45 sourates (archive.org, sans licence : compte de l'utilisateur seul)",
+    "voltaro-bentahar": "Ibrahim Bentahar, sourates 1, 60 et 74 à 114 (sa chaîne, avec son accord, servie par ahzab-audio)",
+    "voltaro-bentahar-warsh": "Ibrahim Bentahar en Warsh, 49 sourates (sa chaîne, avec son accord, servie par ahzab-audio)",
 }
 
 

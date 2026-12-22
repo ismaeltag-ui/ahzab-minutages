@@ -107,6 +107,7 @@ LOCALES = {
     "voltaro-ifrad-warsh": ("ifrad-warsh", "Rachid Ifrad", "warsh", "mp3quran.net, lecture 26"),
     "voltaro-sheim-warsh": ("sheim-warsh", "Abdelaziz Sheim", "warsh", "mp3quran.net, lecture 319"),
 }
+AHZAB_AUDIO = "https://cdn.jsdelivr.net/gh/ismaeltag-ui/ahzab-audio@11fe729c906198d5933b0266bd407a05824ec16d"
 LECTURES = {rec: lecture for rec, _, lecture, _ in LOCALES.values()}
 VOIX.update({table: (rec, nom) for table, (rec, nom, _, _) in LOCALES.items()})
 
@@ -144,7 +145,12 @@ def _taille(url: str) -> int:
 
 @lru_cache(maxsize=None)
 def _alignes(rec: str) -> dict[str, list]:
-    return lire_json(CACHE / "aligne" / rec / "fichiers.json")
+    fichiers = lire_json(CACHE / "aligne" / rec / "fichiers.json")
+    if not rec.startswith("bentahar"):
+        return fichiers
+    # Ses sons viennent de sa chaîne : seuls comptent ceux que `ahzab-audio` sert.
+    dossier = DONNEES.parent.parent / "ahzab-audio" / rec
+    return {s: [f"{AHZAB_AUDIO}/{rec}/{s}.mp3", (dossier / f"{s}.mp3").stat().st_size] for s in fichiers if (dossier / f"{s}.mp3").exists()}
 
 
 @lru_cache(maxsize=None)
