@@ -107,7 +107,7 @@ LOCALES = {
     "voltaro-ifrad-warsh": ("ifrad-warsh", "Rachid Ifrad", "warsh", "mp3quran.net, lecture 26"),
     "voltaro-sheim-warsh": ("sheim-warsh", "Abdelaziz Sheim", "warsh", "mp3quran.net, lecture 319"),
 }
-AHZAB_AUDIO = "https://cdn.jsdelivr.net/gh/ismaeltag-ui/ahzab-audio@11fe729c906198d5933b0266bd407a05824ec16d"
+AHZAB_AUDIO = "https://pub-15594b0a5f6a4446a1c137b4f0ecd982.r2.dev"
 LECTURES = {rec: lecture for rec, _, lecture, _ in LOCALES.values()}
 VOIX.update({table: (rec, nom) for table, (rec, nom, _, _) in LOCALES.items()})
 
@@ -145,12 +145,15 @@ def _taille(url: str) -> int:
 
 @lru_cache(maxsize=None)
 def _alignes(rec: str) -> dict[str, list]:
-    fichiers = lire_json(CACHE / "aligne" / rec / "fichiers.json")
     if not rec.startswith("bentahar"):
-        return fichiers
-    # Ses sons viennent de sa chaîne : seuls comptent ceux que `ahzab-audio` sert.
-    dossier = DONNEES.parent.parent / "ahzab-audio" / rec
-    return {s: [f"{AHZAB_AUDIO}/{rec}/{s}.mp3", (dossier / f"{s}.mp3").stat().st_size] for s in fichiers if (dossier / f"{s}.mp3").exists()}
+        return lire_json(CACHE / "aligne" / rec / "fichiers.json")
+    # Ses sons viennent de sa chaîne, servis par l'espace Cloudflare R2 `ahzab-audio`.
+    lecture = LECTURES[rec]
+    res = {}
+    for f in sorted((CACHE / "bentahar" / "mp3" / lecture).glob("[0-9][0-9][0-9].mp3")):
+        if (CACHE / "aligne" / rec / f"{f.stem}.json").exists():
+            res[f.stem] = [f"{AHZAB_AUDIO}/{rec}/{f.name}", f.stat().st_size]
+    return res
 
 
 @lru_cache(maxsize=None)
