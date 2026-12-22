@@ -1,0 +1,20 @@
+{
+  "recitation": "voltaro-bukhatir",
+  "nom": "Salah Bukhatir",
+  "riwaya": "hafs",
+  "comptage": "kufi",
+  "source": {
+    "audio": "mp3quran.net, https://cdn.mp3quran.net/audio/salah-bukhatir/r1/ (lecture 46)",
+    "nom": "quran-word-align, Voltaro Studio",
+    "jeu": "quran-word-timings-mp3quran v3.8, récitateur « bukhatir »",
+    "adresse": "https://github.com/voltarostudio/quran-word-align",
+    "licence": "CC BY 4.0",
+    "credit": "Word timings: quran-word-align by Voltaro Studio (CC-BY 4.0), on recordings from mp3quran.net.",
+    "modifications": "première prise de chaque mot, reprises à part, mots de confiance inférieure à 0.3 laissés de côté, numérotation de Quran.com en 15:7"
+  },
+  "niveau": "publie",
+  "couverture": {
+    "versets": 6232,
+    "versets_avec_mots": 6232
+  }
+}

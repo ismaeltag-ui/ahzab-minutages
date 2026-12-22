@@ -62,6 +62,14 @@
   },
   "couverture": {
     "versets": 6236,
-    "versets_avec_mots": 0
+    "versets_avec_mots": 6222
+  },
+  "mots": {
+    "nom": "quran-word-align, Voltaro Studio",
+    "jeu": "quran-word-timings-mp3quran v3.8, récitateur « ajmi »",
+    "adresse": "https://github.com/voltarostudio/quran-word-align",
+    "licence": "CC BY 4.0",
+    "credit": "Word timings: quran-word-align by Voltaro Studio (CC-BY 4.0), on recordings from mp3quran.net.",
+    "modifications": "première prise de chaque mot, reprises à part, mots de confiance inférieure à 0.3 laissés de côté, numérotation de Quran.com en 15:7"
   }
 }

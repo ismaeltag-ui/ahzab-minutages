@@ -174,6 +174,11 @@ nouveau commit dans `lib/verseTiming.ts` (`TABLES_COMMIT`).
 
 - **Quranic Universal Audio**, Wider Community — minutages au verset et au mot,
   licence CC BY 4.0. <https://github.com/Wider-Community/quranic-universal-audio>
+- **quran-word-align**, Voltaro Studio — minutages au mot de 35 récitations de
+  mp3quran (jeu v3.8), licence CC BY 4.0. « Word timings: quran-word-align by
+  Voltaro Studio (CC-BY 4.0), on recordings from mp3quran.net. » Adaptés par
+  `outil/voltaro.py`, qui dit ce qui a été changé.
+  <https://github.com/voltarostudio/quran-word-align>
 - **QUL — Quranic Universal Library**, Tarteel — segments au mot et au verset ;
   usage commercial permis selon sa FAQ, avec attribution. <https://qul.tarteel.ai>
 - **mp3quran.net** — fichiers audio et bornes au verset (`ayat_timing`).
