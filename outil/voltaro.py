@@ -107,6 +107,13 @@ LOCALES = {
     "voltaro-ifrad-warsh": ("ifrad-warsh", "Rachid Ifrad", "warsh", "mp3quran.net, lecture 26"),
     "voltaro-sheim-warsh": ("sheim-warsh", "Abdelaziz Sheim", "warsh", "mp3quran.net, lecture 319"),
 }
+# Sourates dont le fichier de mp3quran est en défaut (relevé le 2026-12-22) : la
+# voix n'y est pas proposée.
+ECARTEES = {
+    "maslati-qalun": {59},  # il manque une partie des versets 4 et 6
+    "ifrad-warsh": {20, 23, 68},  # 20 s'arrête au verset 131, 23 au verset 72 ; 68:7-8 manquent
+    "souilass-warsh": {86, 89, 93},  # versets redits par morceaux, bornes non sûres
+}
 AHZAB_AUDIO = "https://pub-15594b0a5f6a4446a1c137b4f0ecd982.r2.dev"
 LECTURES = {rec: lecture for rec, _, lecture, _ in LOCALES.values()}
 VOIX.update({table: (rec, nom) for table, (rec, nom, _, _) in LOCALES.items()})
@@ -571,7 +578,7 @@ def convertir(nom: str) -> None:
         source["jeu"] = "aligné ici par `outil/aligner_mots.py` (quran-word-align 0.4.0, licence MIT)"
         source["licence"] = "MIT pour l'outil"
         origine = LOCALES[nom][3]
-        sourates = sorted(int(x) for x in _alignes(rec) if len(x) == 3 and (CACHE / "aligne" / rec / f"{x}.json").exists())
+        sourates = sorted(int(x) for x in _alignes(rec) if len(x) == 3 and int(x) not in ECARTEES.get(rec, ()) and (CACHE / "aligne" / rec / f"{x}.json").exists())
     else:
         r = _recitateurs()[rec]
         origine = f"mp3quran.net, {r['audio_folder']} (lecture {r['read_id']})"

@@ -118,6 +118,12 @@ APPLICATION = {
     "voltaro-achoura-warsh": "Abdul Muttalib Ibn Achoura, 45 sourates (archive.org, sans licence : compte de l'utilisateur seul)",
     "voltaro-bentahar": "Ibrahim Bentahar, 76 sourates : 1 à 6, 18, 46 à 114 (sa chaîne, avec son accord, servie par notre espace Cloudflare R2)",
     "voltaro-bentahar-warsh": "Ibrahim Bentahar en Warsh, 49 sourates (sa chaîne, avec son accord, servie par notre espace Cloudflare R2)",
+    "voltaro-maslati-qalun": "Nour Al-Din Al-Maslati, sans la 59 (fichier coupé)",
+    "voltaro-abdulkareem-warsh": "Muhammad AbdulKareem en Warsh, voie d'al-Asbahani",
+    "voltaro-saltani-shuba": "Muftah As-Saltani, sourates 1 à 77",
+    "voltaro-souilass-warsh": "Younes Souilass, 62 sourates",
+    "voltaro-ifrad-warsh": "Rachid Ifrad, 44 sourates",
+    "voltaro-sheim-warsh": "Abdelaziz Sheim, 16 sourates",
 }
 
 

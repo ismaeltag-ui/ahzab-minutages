@@ -1,0 +1,20 @@
+{
+  "recitation": "voltaro-saltani-shuba",
+  "nom": "Muftah As-Saltani",
+  "riwaya": "shuba",
+  "comptage": "kufi",
+  "source": {
+    "audio": "mp3quran.net, lecture 195",
+    "nom": "quran-word-align, Voltaro Studio",
+    "jeu": "aligné ici par `outil/aligner_mots.py` (quran-word-align 0.4.0, licence MIT)",
+    "adresse": "https://github.com/voltarostudio/quran-word-align",
+    "licence": "MIT pour l'outil",
+    "credit": "Word timings: quran-word-align by Voltaro Studio (CC-BY 4.0), on recordings from mp3quran.net.",
+    "modifications": "première prise de chaque mot, reprises à part, mots de confiance inférieure à 0.3 laissés de côté, numérotation de Quran.com en 15:7"
+  },
+  "niveau": "publie",
+  "couverture": {
+    "versets": 5672,
+    "versets_avec_mots": 5672
+  }
+}
