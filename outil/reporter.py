@@ -118,6 +118,10 @@ def decoder(f: Path) -> np.ndarray:
         import soxr
 
         x, sr = soundfile.read(str(f), dtype="float32", always_2d=True)
+        # libsndfile s'arrête sans erreur sur une trame abîmée (Jibreel 12:51 : 5,4 s lues sur
+        # 30,2, 12:75 : 0,2 sur 13,8) : le fichier passe alors par ffmpeg, qui le lit en entier.
+        if len(x) < soundfile.info(str(f)).frames - sr:
+            raise ValueError("lecture incomplète")
         return soxr.resample(x.mean(axis=1), sr, SR).astype(np.float32)
     except Exception:
         cmd = [ffmpeg(), "-v", "error", "-i", str(f), "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"]
@@ -265,6 +269,13 @@ def relever(voix: str, sourates: list[int]) -> None:
 # leurs bornes sont les coupes de leurs voisins (fin du précédent, début du
 # suivant, ou fin du fichier), et ce qu'on y lit est le verset attendu.
 VOISINS: dict[str, dict[tuple[int, int], str]] = {
+    "jibreel": {
+        (12, 51): "012051.mp3 a une trame abîmée qui décale sa fin : le début est la même prise (0,96 sur 5,4 s), le "
+                  "tout non (0,29) ; entre les coupes de 50 et de 52, le verset entier aux lettres",
+        (39, 73): "039073.mp3 a une trame abîmée qui décale sa fin : le début est la même prise (1,00 sur 18 s), le "
+                  "tout moins (0,54) ; entre les coupes de 72 et de 74, le verset entier aux lettres (l'imam y redit "
+                  "« سَلَامٌ عَلَيْكُمْ »)",
+    },
     "fares-abbad": {
         (7, 7): "everyayah 007007.mp3 est identique à l'octet à 007008.mp3 (le verset 8) ; "
                 "entre les coupes de 6 et de 8 : فَلَنَقُصَّنَّ عَلَيْهِم بِعِلْمٍ وَمَا كُنَّا غَائِبِينَ",
@@ -443,6 +454,28 @@ VOISINS: dict[str, dict[tuple[int, int], str]] = {
 # sourate, au milieu d'un silence (`controles-m389/silences.py`), et vérifiées en
 # lisant les phonèmes de chaque morceau.
 COUPES: dict[str, dict[tuple[int, int], tuple[tuple[int, int], str]]] = {
+    "husary-mujawwad": {
+        (2, 242): ((13843900, 13862500), "002242.mp3 est une autre prise du même verset (onde 0,07) ; dans 002.mp3, entre les "
+                   "coupes de 241 et de 243, le verset entier aux lettres, de 13 844,5 à 13 861,0 s"),
+        (75, 27): ((311200, 318618), "075027.mp3 est une autre prise du même verset (0,24) ; dans 075.mp3, entre les coupes "
+                   "de 26 et de 28, le verset entier aux lettres"),
+    },
+    "bukhatir": {
+        (44, 46): ((335594, 339460), "044046.mp3 retrouvé, accolé à 45, lu aux lettres ; l'imam reprend ensuite 43-47 "
+                   "(339,5 à 362,0 s), et Voltaro minute la reprise"),
+        (44, 47): ((361952, 367762), "044047.mp3 retrouvé dans la seconde lecture, lu en entier aux lettres ; Voltaro minute la première"),
+        (53, 60): ((377703, 382154), "053060.mp3 retrouvé, accolé à 59, lu aux lettres ; l'imam reprend ensuite 59-60 "
+                   "(382,2 à 391,8 s), et Voltaro minute la reprise"),
+    },
+    "jibreel": {
+        (66, 12): ((306989, 334020), "066012.mp3 est coupé chez everyayah (18.2 s sur 27.0) ; le verset va "
+                    "jusqu'à la fin de la sourate"),
+        (2, 254): ((6502812, 6527080), "002.mp3 rejoue 56 s après 2:253 (de 6 447,1 à 6 502,8 s : 253 une seconde fois) ; "
+                   "002254.mp3 est retrouvé juste après (0,99), lu en entier aux lettres ; aligne-jibreel "
+                   "donnait à 254 la reprise de 253"),
+        (60, 5): ((191292, 205503), "060005.mp3 retrouvé (0,98), accolé à 4 et à 6, lu en entier aux lettres ; "
+                  "aligne-jibreel le faisait partir 16 s trop tôt, dans la fin de 60:4"),
+    },
     "qasim": {
         (33, 32): ((580739, 602838), "033.mp3 rejoue 68 s après 33:31 (de 512,4 à 580,7 s : la fin de 28, 29, 30 et "
                    "31 une seconde fois) ; 033032.mp3 est retrouvé juste après (0,97) ; lu aux phonèmes : "
@@ -479,6 +512,9 @@ COUPES: dict[str, dict[tuple[int, int], tuple[tuple[int, int], str]]] = {
 # (`controles-m389/jonctions.py`), et chaque morceau, lu aux phonèmes, est son
 # verset et lui seul. (sourate, verset) → (coupe en ms entre lui et le suivant, raison).
 JONCTIONS: dict[str, dict[tuple[int, int], tuple[int, str]]] = {
+    "husary-mujawwad": {
+        (37, 147): (1995370, "recouvrement de 828 ms ; silence 1994500-1997000 ms (−62 dB) ; les deux versets entiers aux lettres"),
+    },
     "ghamadi": {
         (2, 25): (422605, "les fichiers de 25 et 26 se recouvrent de 1 358 ms ; silence 422350-422860 ms "
                           "(−60 dB) ; lus : 0,99 et 1,00"),
@@ -539,6 +575,12 @@ SECOURS: dict[str, str] = {
     "jibreel": "aligne-jibreel",
 }
 LOIN_MS = 3000
+# La table de Voltaro part jusqu'à 17 s trop tard chez Al-Husary mujawwad : ses longues
+# tenues ; l'onde (0,90 et plus) a raison contre elle.
+# `aligne-jibreel` part après une phrase redite que le fichier au verset garde (17:41, 6,1 s).
+LOIN_VOIX = {"husary-mujawwad": 17000, "jibreel": 7000,
+# `voltaro-bukhatir` rattache au verset d'avant la phrase redite que le fichier au verset garde (44:42, 4 s ; 35:37, 7,5 s).
+             "bukhatir": 8000}
 
 
 def _secours(voix: str, s: int) -> list:
@@ -585,13 +627,14 @@ def examiner(voix: str) -> dict[str, str]:
         vs = r["versets"]
         so = None
         secours = _secours(voix, s)
+        etrangere = np.median([v["score"] for v in vs]) < 0.4  # la sourate entière est d'une autre séance
         for k, v in enumerate(vs):
             cle = f"{s}:{v['a']}"
             ref = secours[k] if secours else None
-            pres = ref is None or (not v.get("vide") and abs(v["voix"][0] - ref[0]) <= LOIN_MS)
+            pres = ref is None or (not v.get("vide") and abs(v["voix"][0] - ref[0]) <= LOIN_VOIX.get(voix, LOIN_MS))
             # deux versets sur la même coupe : un fichier d'everyayah en double, sauf si
             # l'autre est déjà borné autrement (`VOISINS`, `COUPES`)
-            doublon = not v.get("vide") and any(
+            doublon = not v.get("vide") and not (etrangere and v["score"] < NET[mode]) and any(
                 abs(w["coupe"][0] - v["coupe"][0]) < 100 and not w.get("vide") and (s, w["a"]) not in hors_reference(voix)
                 for w in vs[max(0, k - 1):k] + vs[k + 1:k + 2])
             if (s, v["a"]) in VOISINS.get(voix, {}):
@@ -608,6 +651,8 @@ def examiner(voix: str) -> dict[str, str]:
                 continue
             elif v["score"] >= NET[mode]:
                 verdicts[cle] = f"douteux (retrouvé à {v['voix'][0]} ms, {SECOURS[voix]} le met à {ref[0]})"
+            elif etrangere and ref:
+                verdicts[cle] = f"autre prise (onde {v['score']:.2f}, comme toute la sourate)"
             elif mode == "onde":
                 if cle in deja and deja[cle].startswith(("même prise", "autre prise")):
                     verdicts[cle] = deja[cle]
@@ -684,6 +729,25 @@ def _fixees(voix: str, s: int) -> dict[int, tuple[int, int]]:
     return d
 
 
+def _mots_alignes(voix: str, s: int, b: list[tuple[int, int]]) -> tuple[list, dict]:
+    """Les mots et reprises de la table alignée sur le même fichier (`SECOURS`), pour une
+    voix absente de Voltaro. Un mot hors de la coupe du verset (l'alignement suivait une
+    autre copie du passage) n'est pas minuté ; un verset qui en perd plus du tiers, pas du tout."""
+    t = lire_json(DONNEES / SECOURS[voix] / f"{s:03d}.json")
+    mots, reprises = [], {}
+    for a, ((d, f), m) in enumerate(zip(b, t["mots"]), start=1):
+        ligne = []
+        for x, y in zip((m or [])[::2], (m or [])[1::2]):
+            dedans = x >= 0 and d <= (x + y) / 2 <= f
+            ligne += [max(x, d), min(y, f)] if dedans else [-1, -1]
+        perdus = ligne[::2].count(-1)
+        mots.append(ligne if ligne and perdus <= len(ligne) / 6 else None)
+        redits = [[max(x, d), min(y, f)] for x, y in (t.get("reprises") or {}).get(str(a), []) if x < f and y > d]
+        if redits and mots[-1]:
+            reprises[str(a)] = redits
+    return mots, reprises
+
+
 def ecrire(voix: str) -> None:
     dossier_ea, dossier_mq, lecture, nom, mode = VOIX[voix]
     rec = f"reporte-{voix}"
@@ -694,6 +758,7 @@ def ecrire(voix: str) -> None:
         for c, x in bloquants.items():
             print(f"   {c} : {x}")
         return
+    avec_mots = 0
     for s in range(1, 115):
         r = lire_json(ICI / "brut" / voix / f"{s:03d}.json")
         fixees = _fixees(voix, s)
@@ -709,6 +774,9 @@ def ecrire(voix: str) -> None:
         sauts = [x for x in sauts_de(r, b) if x not in ailleurs and x + 1 not in ailleurs]
         if sauts:
             t["sauts"] = sauts
+        if SECOURS.get(voix, "").startswith("aligne-"):
+            t["mots"], t["reprises"] = _mots_alignes(voix, s, b)
+            avec_mots += sum(1 for m in t["mots"] if m)
         ecrire_sourate(rec, s, t)
     ecrire_fiche(rec, {
         "recitation": rec,
@@ -734,7 +802,8 @@ def ecrire(voix: str) -> None:
            if voix in JONCTIONS else {}),
         **({"ailleurs": {f"{s}:{a}": {"audio": u, "fenetre": list(c), "raison": x}
                          for (s, a), (u, c, x) in AILLEURS[voix].items()}} if voix in AILLEURS else {}),
-        "couverture": {"versets": 6236, "versets_avec_mots": 0},
+        "couverture": {"versets": 6236, "versets_avec_mots": avec_mots},
+        **({"mots": f"repris de {SECOURS[voix]} (alignement du même fichier)"} if avec_mots else {}),
     })
     print(f"{rec} : 114 sourates écrites", flush=True)
 
