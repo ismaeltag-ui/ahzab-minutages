@@ -38,6 +38,7 @@ from __future__ import annotations
 import csv
 import sys
 from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 
@@ -46,6 +47,8 @@ from .format import ecrire_fiche, ecrire_sourate
 
 JEU = CACHE / "voltaro" / "quran-word-timings-mp3quran-v3.8"
 VERSION = "v3.8"
+# Récitateurs repris du jeu suivant (mêmes adresses et licence, pris sur Hugging Face).
+VERSIONS = {"basfar": "v3.9", "abdulmohsen-qasim": "v3.9", "bukhatir": "v3.9", "mahmoud-husary-mujawwad": "v3.9"}
 CONFIANCE = 0.3
 JOINTURE = 250  # deux reprises que sépare un souffle n'en font qu'une
 
@@ -60,6 +63,9 @@ VOIX = {
     "reporte-qahtani": ("khalid-qahtani", "Khalid Al-Qahtani"),
     "reporte-suesy": ("ali-souissi", "Ali Hajjaj As-Suesy"),
     "reporte-neana": ("ahmad-naina", "Ahmed Neana"),
+    "reporte-qasim": ("abdulmohsen-qasim", "Abdulmohsen Al-Qasim"),
+    "reporte-bukhatir": ("bukhatir", "Salah Bukhatir"),
+    "reporte-husary-mujawwad": ("mahmoud-husary-mujawwad", "Mahmoud Khalil Al-Husary (mujawwad)"),
     # Hafs : versets et mots.
     "voltaro-johany": ("juhani", "Abdullah Al-Juhany"),
     "voltaro-baleela": ("baleela", "Bandar Baleela"),
@@ -136,6 +142,12 @@ REPARES = {
     ("muhammad-qeniwa-qalun", 80): {
         "27": [[1, 122200, 124360, 0.899], [2, 124360, 125200, 1.0], [3, 125200, 127320, 0.667]],
         "28": [[1, 127320, 128360, 0.111], [2, 128360, 130040, 0.811]],
+    },
+    # الم pris pour la fin de la basmala : lu entre ses deux silences (14,50 et 21,44 s), 3:2 part à 21,83 s
+    ("basfar", 3): {
+        "1": [[1, 14500, 21440, 1.0]],
+        "2": [[1, 21830, 22840, 0.95], [2, 22840, 23520, 0.796], [3, 23520, 24320, 0.781], [4, 24320, 25080, 0.849],
+              [5, 25080, 25440, 0.945], [6, 25440, 26280, 0.887], [7, 26280, 28360, 0.792]],
     },
     # la basmala de ses fichiers est dite par une autre voix que la sienne
     ("ahmad-deeban-shubah", 1): {"1": [[1, 800, 1280, 0.914], [2, 1280, 1920, 0.978], [3, 1920, 2840, 0.99], [4, 2840, 5200, 0.916]]},
@@ -472,6 +484,40 @@ def attaques_internes(lus: dict[int, dict], g: np.ndarray, lettres: dict[int, li
     return n
 
 
+def bornes_posees(nom: str, s: int, quoi: str) -> dict[int, int]:
+    """Les bornes relevées une à une (`outil/bornes/<table>.json`, « s:a » → ms).
+
+    `departs` : là où la table de Voltaro coupait la première lettre d'un verset, ou
+    gardait la fin du précédent (lettres entendues par le modèle, silence entre elles).
+    `fins` : là où l'imam entame le verset suivant, s'arrête, et le reprend de zéro."""
+    f = Path(__file__).parent / "bornes" / f"{nom}.json"
+    poses = lire_json(f)[quoi] if f.exists() else {}
+    return {int(c.split(":")[1]): ms for c, ms in poses.items() if int(c.split(":")[0]) == s}
+
+
+def poser_departs(lus: dict[int, dict], poses: dict[int, int]) -> None:
+    for a, ms in poses.items():
+        v, p = lus[a], lus.get(a - 1)
+        avant = v["debut"]
+        v["debut"] = ms
+        for prise in v["prises"].values():  # le premier mot suit son verset, dans les deux sens
+            if prise[0] == avant or prise[0] < ms:
+                prise[0] = ms
+            if prise[1] - prise[0] < 80:
+                prise[1], prise[2] = max(prise[1], ms), 0.0
+        v["reprises"] = [[max(d, ms), f] for d, f in v["reprises"] if f > ms + 80]
+        if p and (p["fin"] > ms or p["fin"] == avant):
+            _finir(p, ms, avant)
+
+
+def _finir(v: dict, ms: int, avant: int | None = None) -> None:
+    v["fin"] = ms
+    dernier = v["prises"][max(v["prises"])]
+    if dernier[1] > ms or dernier[1] == avant:
+        dernier[1] = ms
+    v["reprises"] = [[d, min(f, ms)] for d, f in v["reprises"] if d < ms]
+
+
 @lru_cache(maxsize=None)
 def _lettres(riwaya: str) -> dict[int, dict[int, list[str]]]:
     """La première lettre de chaque mot (sans le signe de quart de ḥizb)."""
@@ -492,7 +538,7 @@ def _a_plat(prises: dict[int, list], n: int, joint: bool) -> list[int]:
     return plat
 
 
-def table(rec: str, s: int, coupes: dict | None = None) -> dict:
+def table(rec: str, s: int, coupes: dict | None = None, nom: str = "") -> dict:
     local = rec in LECTURES
     riwayah = LECTURES[rec] if local else _recitateurs()[rec]["riwayah"]
     nb = _nb_mots(riwayah)[s]
@@ -526,6 +572,9 @@ def table(rec: str, s: int, coupes: dict | None = None) -> dict:
         for a, b in [(a, b) for a, b in zip(ordre, ordre[1:]) if lus[b]["debut"] < lus[a]["fin"]]:
             lus.pop(a, None)
             lus.pop(b, None)
+        poser_departs(lus, bornes_posees(nom, s, "departs"))
+        for a, ms in bornes_posees(nom, s, "fins").items():
+            _finir(lus[a], ms)
     for a in DOUTEUX.get((rec, s), ()):
         lus.pop(a, None)
     attaques_internes(lus, volume, _lettres(riwayah)[s])
@@ -567,7 +616,7 @@ def convertir(nom: str) -> None:
     reporte = nom.startswith("reporte-")
     source = {
         "nom": "quran-word-align, Voltaro Studio",
-        "jeu": f"quran-word-timings-mp3quran {VERSION}, récitateur « {rec} »",
+        "jeu": f"quran-word-timings-mp3quran {VERSIONS.get(rec, VERSION)}, récitateur « {rec} »",
         "adresse": "https://github.com/voltarostudio/quran-word-align",
         "licence": "CC BY 4.0",
         "credit": CREDIT,
@@ -587,7 +636,7 @@ def convertir(nom: str) -> None:
     for s in sourates:
         f = dossier / f"{s:03d}.json"
         coupes = lire_json(f) if reporte else None
-        t = table(rec, s, coupes)
+        t = table(rec, s, coupes, nom)
         if coupes and (coupes["audio"], coupes["octets"]) != (t["audio"], t["octets"]) and (rec, s) not in REEMBALLES:
             raise SystemExit(f"{nom} {s:03d} : pas le même fichier ({coupes['audio']}, {coupes['octets']} / {t['octets']})")
         ecrire_sourate(nom, s, t)

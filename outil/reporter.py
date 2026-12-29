@@ -61,6 +61,10 @@ VOIX = {
     "neana": ("Ahmed_Neana_128kbps", "ahmad-naina/r1/", 9, "Ahmed Neana", "onde"),
     "ayyoub": ("Muhammad_Ayyoub_128kbps", "muhammad-ayyub/r1/", 109, "Muhammad Ayyoub", "enveloppe"),
     "akhdar": ("Ibrahim_Akhdar_32kbps", "ibrahim-akhdar/r1/", 1, "Ibrahim Al-Akhdar", "enveloppe"),
+    "qasim": ("Muhsin_Al_Qasim_192kbps", "abdulmohsen-qasim/r1/", 67, "Abdulmohsen Al-Qasim", "onde"),
+    "bukhatir": ("Salaah_AbdulRahman_Bukhatir_128kbps", "salah-bukhatir/r1/", 46, "Salah Bukhatir", "onde"),
+    "husary-mujawwad": ("Husary_Mujawwad_64kbps", "mahmoud-husary/r2/", 119, "Mahmoud Khalil Al-Husary (mujawwad)", "onde"),
+    "jibreel": ("Muhammad_Jibreel_128kbps", "muhammad-jibreel/r1/", 111, "Muhammad Jibreel", "onde"),
 }
 
 PAS_ENV = 40  # 5 ms à 8 kHz
@@ -439,6 +443,11 @@ VOISINS: dict[str, dict[tuple[int, int], str]] = {
 # sourate, au milieu d'un silence (`controles-m389/silences.py`), et vérifiées en
 # lisant les phonèmes de chaque morceau.
 COUPES: dict[str, dict[tuple[int, int], tuple[tuple[int, int], str]]] = {
+    "qasim": {
+        (33, 32): ((580739, 602838), "033.mp3 rejoue 68 s après 33:31 (de 512,4 à 580,7 s : la fin de 28, 29, 30 et "
+                   "31 une seconde fois) ; 033032.mp3 est retrouvé juste après (0,97) ; lu aux phonèmes : "
+                   "يَا نِسَاءَ النَّبِيِّ لَسْتُنَّ … قَوْلًا مَّعْرُوفًا. La table voltaro-qasim le met à tort à 547,0 s"),
+    },
     "ajamy": {
         (74, 40): ((268042, 275487), "everyayah 074040.mp3 n'a pas de son, et l'imam dit le verset deux "
                    "fois entre les coupes de 39 et de 41 : la première, jusqu'au creux d'énergie (-39 dB) "
@@ -517,9 +526,37 @@ AILLEURS: dict[str, dict[tuple[int, int], tuple[str, tuple[int, int], str]]] = {
 }
 
 
+# Voix dont mp3quran a, par endroits, **une autre séance** que les fichiers au
+# verset (Al-Qasim : 5:51-66, 9:1-43, 9:83-129) : aucune coupe d'éditeur à y
+# reprendre. Ces versets-là sont bornés par la coupe de leurs voisins quand elle
+# existe, sinon par une table au mot du même fichier, ramenée à la fin du silence
+# quand elle tombe hors de lui (`outil/bornes/<voix>.json`), puis relus aux
+# phonèmes. La table sert aussi de garde-fou : une coupe loin d'elle est douteuse.
+SECOURS: dict[str, str] = {
+    "qasim": "voltaro-qasim",
+    "bukhatir": "voltaro-bukhatir",
+    "husary-mujawwad": "voltaro-husary-mujawwad",
+    "jibreel": "aligne-jibreel",
+}
+LOIN_MS = 3000
+
+
+def _secours(voix: str, s: int) -> list:
+    return lire_json(DONNEES / SECOURS[voix] / f"{s:03d}.json")["versets"] if voix in SECOURS else []
+
+
+def _examen_garde(voix: str) -> dict[str, str]:
+    f = ICI / "brut" / voix / "examen.json"
+    return lire_json(f) if f.exists() else {}
+
+
+def autre_prise(voix: str) -> set[tuple[int, int]]:
+    return {tuple(int(x) for x in c.split(":")) for c, x in _examen_garde(voix).items() if x.startswith("autre prise")}
+
+
 def hors_reference(voix: str) -> set[tuple[int, int]]:
     """Les versets qu'on ne peut pas comparer à leur fichier d'everyayah."""
-    return set(VOISINS.get(voix, {})) | set(COUPES.get(voix, {})) | set(AILLEURS.get(voix, {}))
+    return set(VOISINS.get(voix, {})) | set(COUPES.get(voix, {})) | set(AILLEURS.get(voix, {})) | autre_prise(voix)
 
 
 ENVELOPPE_MEME_PRISE = 0.90  # en mode onde, un verset retraité (fondu de fin…) se reconnaît encore là
@@ -547,8 +584,11 @@ def examiner(voix: str) -> dict[str, str]:
         r = lire_json(ICI / "brut" / voix / f"{s:03d}.json")
         vs = r["versets"]
         so = None
+        secours = _secours(voix, s)
         for k, v in enumerate(vs):
             cle = f"{s}:{v['a']}"
+            ref = secours[k] if secours else None
+            pres = ref is None or (not v.get("vide") and abs(v["voix"][0] - ref[0]) <= LOIN_MS)
             # deux versets sur la même coupe : un fichier d'everyayah en double, sauf si
             # l'autre est déjà borné autrement (`VOISINS`, `COUPES`)
             doublon = not v.get("vide") and any(
@@ -564,10 +604,12 @@ def examiner(voix: str) -> dict[str, str]:
                 verdicts[cle] = "douteux (fichier d'everyayah sans son)"
             elif doublon:
                 verdicts[cle] = "doublon"
-            elif v["score"] >= NET[mode]:
+            elif v["score"] >= NET[mode] and pres:
                 continue
+            elif v["score"] >= NET[mode]:
+                verdicts[cle] = f"douteux (retrouvé à {v['voix'][0]} ms, {SECOURS[voix]} le met à {ref[0]})"
             elif mode == "onde":
-                if cle in deja and deja[cle].startswith("même prise"):
+                if cle in deja and deja[cle].startswith(("même prise", "autre prise")):
                     verdicts[cle] = deja[cle]
                     continue
                 so = decoder(telecharger(r["audio"])[0]) if so is None else so
@@ -575,8 +617,11 @@ def examiner(voix: str) -> dict[str, str]:
                 # accolé au précédent : au plus 100 ms de jour (ou `JOUR_ACCOLE`), un
                 # recouvrement que la lecture d'un trait enjambe sans reculer (`controler`),
                 # ou une jonction posée dans le silence (`JONCTIONS`)
-                accole = (k == 0 or -330 <= v["coupe"][0] - vs[k - 1]["coupe"][1] <= JOUR_ACCOLE.get(voix, 100)
+                accole = (ref is not None and pres) or (k == 0 or -330 <= v["coupe"][0] - vs[k - 1]["coupe"][1] <= JOUR_ACCOLE.get(voix, 100)
                           or (s, vs[k - 1]["a"]) in JONCTIONS.get(voix, {}))
+                if ref and not (env >= ENVELOPPE_MEME_PRISE and pres):
+                    verdicts[cle] = f"autre prise (onde {v['score']:.2f}, enveloppe {env:.2f})"
+                    continue
                 verdicts[cle] = (f"même prise (enveloppe {env:.2f})" if env >= ENVELOPPE_MEME_PRISE and accole
                                  else f"douteux (onde {v['score']:.2f}, enveloppe {env:.2f})")
             else:
@@ -629,6 +674,16 @@ def bornes(r: dict, voisins: set[int] = frozenset(),
     return out
 
 
+def _fixees(voix: str, s: int) -> dict[int, tuple[int, int]]:
+    """Les coupes posées autrement que par le fichier d'everyayah : à la main
+    (`COUPES`), ou relevées pour une autre séance (`outil/bornes/<voix>.json`)."""
+    f = Path(__file__).parent / "bornes" / f"{voix}.json"
+    poses = lire_json(f) if f.exists() else {}
+    d = {a: tuple(poses[f"{s}:{a}"]) for (s2, a) in autre_prise(voix) if s2 == s}
+    d.update({a: c for (s2, a), (c, _) in COUPES.get(voix, {}).items() if s2 == s})
+    return d
+
+
 def ecrire(voix: str) -> None:
     dossier_ea, dossier_mq, lecture, nom, mode = VOIX[voix]
     rec = f"reporte-{voix}"
@@ -641,14 +696,15 @@ def ecrire(voix: str) -> None:
         return
     for s in range(1, 115):
         r = lire_json(ICI / "brut" / voix / f"{s:03d}.json")
+        fixees = _fixees(voix, s)
         b = bornes(r, {int(c.split(":")[1]) for c, x in verdicts.items() if x == "voisins" and int(c.split(":")[0]) == s},
-                   {a: c for (s2, a), (c, _) in COUPES.get(voix, {}).items() if s2 == s},
+                   fixees,
                    {a: c for (s2, a), (c, _) in JONCTIONS.get(voix, {}).items() if s2 == s})
         n = comptes("hafs")[s]
         ailleurs = {a for (s2, a) in AILLEURS.get(voix, {}) if s2 == s}  # absents de la table (`AILLEURS`)
         t = table_sourate(r["audio"], r["octets"], n, {a: x for a, x in enumerate(b, start=1) if a not in ailleurs}, {})
         p = next(k for k in range(len(b)) if k + 1 not in ailleurs)  # le premier verset de la table
-        c0 = max(0, r["versets"][p]["coupe"][0])
+        c0 = max(0, fixees[p + 1][0] if p + 1 in fixees else r["versets"][p]["coupe"][0])
         t["ouverture"] = [0, c0] if c0 > 0 else None  # ce qui précède le premier fichier d'everyayah
         sauts = [x for x in sauts_de(r, b) if x not in ailleurs and x + 1 not in ailleurs]
         if sauts:

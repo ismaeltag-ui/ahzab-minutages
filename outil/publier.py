@@ -84,6 +84,11 @@ APPLICATION = {
     "reporte-ajamy": "Al-Ajamy",
     "reporte-ghamadi": "Saad Al-Ghamadi (1:1 hors table, lu dans 004.mp3)",
     "reporte-qahtani": "Khalid Al-Qahtani (1:1 hors table, basmala d'al-Anfal lue dans 008.mp3)",
+    # Groupe du 2026-12-29 : proposées à l'écoute, pas encore branchées dans l'application.
+    "reporte-qasim": "Abdulmohsen Al-Qasim (5:51-66, 9:1-43 et 9:83-129 : autre séance)",
+    "reporte-bukhatir": "Salah Bukhatir (100 à 102 : autre séance)",
+    "reporte-husary-mujawwad": "Mahmoud Khalil Al-Husary (mujawwad)",
+    "reporte-jibreel": "Muhammad Jibreel (8 et 22 à 25 : autre séance)",
     # Versets et mots de Voltaro Studio (`outil.voltaro`, CC BY 4.0), 2026-12-22.
     "voltaro-johany": "Abdullah Al-Juhany",
     "voltaro-baleela": "Bandar Baleela",
