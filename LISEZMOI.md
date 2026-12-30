@@ -36,7 +36,12 @@ Chaque table dit d'où elle vient (`donnees/<récitation>/recitation.json`, cham
    une autre sourate reste hors de la table, et l'application le lit là où on
    l'a retrouvé (`AILLEURS` : la basmala d'Al-Ghamadi, tirée d'an-Nisâ'). Celle
    d'Al-Qahtani n'est nulle part chez mp3quran : il lit sa basmala d'al-Anfâl,
-   un autre enregistrement, au choix de l'utilisateur.
+   un autre enregistrement, au choix de l'utilisateur. Quand mp3quran a, pour un
+   passage ou une sourate, **une autre séance** que les fichiers au verset, il n'y a
+   pas de coupe à y reprendre : le verset prend celle de ses voisins s'ils sont de la
+   même prise, sinon une table au mot du même fichier, dont un départ tombé hors du
+   silence est ramené à la fin de ce silence (`outil/bornes/<voix>.json`) ; le champ
+   `examen` de la fiche nomme ces versets.
 3. **aligné** — ce que personne ne publie, produit ici par alignement forcé :
    le modèle `obadx/muaalem-model-v3_2` reconnaît les phonèmes, et l'on cherche
    le chemin qui dit tout le texte, dans l'ordre. Aucune borne n'est tirée d'un
