@@ -104,6 +104,7 @@ VOIX = {
 # Que personne ne minute : les mots sont placés ici avec le même outil.
 LOCALES = {
     "voltaro-achoura-warsh": ("achoura-warsh", "Abdul Muttalib Ibn Achoura", "warsh", "archive.org, 45 sourates, voie d'al-Asbahani"),
+    "voltaro-saadi-warsh": ("saadi-warsh", "Jaafar As-Saadi", "warsh", "archive.org, 23 sourates, studio Abou Othman pour les 19 premières"),
     "voltaro-bentahar": ("bentahar", "Ibrahim Bentahar", "hafs", "chaîne YouTube @ibrahim.bentahar, avec son accord"),
     "voltaro-bentahar-warsh": ("bentahar-warsh", "Ibrahim Bentahar", "warsh", "chaîne YouTube @ibrahim.bentahar, avec son accord"),
     "voltaro-maslati-qalun": ("maslati-qalun", "Nour Al-Din Al-Maslati", "qalun", "mp3quran.net, lecture 10927"),
@@ -342,6 +343,12 @@ DOUTEUX = {
     ("qatami", 79): (38,),
     ("qatami", 82): (7, 11),
     ("qatami", 83): (34,),
+    # Passages que l'imam ne récite pas dans cet enregistrement (texte entendu sur les
+    # 23 sourates contre le mushaf, 2027-01-01) : d'une moitié de 2:148 à une moitié de
+    # 2:149, la fin de 3:178, et 9:43 en entier.
+    ("saadi-warsh", 2): (148, 149),
+    ("saadi-warsh", 3): (178,),
+    ("saadi-warsh", 9): (43,),
 }
 
 

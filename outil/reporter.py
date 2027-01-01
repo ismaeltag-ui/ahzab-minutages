@@ -65,6 +65,11 @@ VOIX = {
     "bukhatir": ("Salaah_AbdulRahman_Bukhatir_128kbps", "salah-bukhatir/r1/", 46, "Salah Bukhatir", "onde"),
     "husary-mujawwad": ("Husary_Mujawwad_64kbps", "mahmoud-husary/r2/", 119, "Mahmoud Khalil Al-Husary (mujawwad)", "onde"),
     "jibreel": ("Muhammad_Jibreel_128kbps", "muhammad-jibreel/r1/", 111, "Muhammad Jibreel", "onde"),
+    "abdulkareem": ("Muhammad_AbdulKareem_128kbps", "muhammad-abdulkareem/r1/", 115, "Muhammad AbdulKareem", "onde"),
+    "qatami": ("Nasser_Alqatami_128kbps", "nasser-qatami/r1/", 0, "Nasser Al-Qatami", "onde"),
+    "hudhaify": ("Hudhaify_128kbps", "ali-hudhaifi/r1/", 0, "Ali Al-Hudhaify", "onde"),
+    "budair": ("Salah_Al_Budair_128kbps", "salah-budair/r1/", 0, "Salah Al-Budair", "onde"),
+    "matroud": ("Abdullah_Matroud_128kbps", "abdullah-matrood/r1/", 0, "Abdullah Al-Matroud", "onde"),
 }
 
 PAS_ENV = 40  # 5 ms à 8 kHz
