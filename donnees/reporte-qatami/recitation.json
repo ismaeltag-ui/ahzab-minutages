@@ -1,0 +1,29 @@
+{
+  "recitation": "reporte-qatami",
+  "nom": "Nasser Al-Qatami",
+  "riwaya": "hafs",
+  "comptage": "kufi",
+  "source": {
+    "audio": "mp3quran.net, https://cdn.mp3quran.net/audio/nasser-qatami/r1/ (lecture 0)",
+    "reference": "fichiers au verset de la même prise, https://everyayah.com/data/Nasser_Alqatami_128kbps/"
+  },
+  "niveau": "reporte",
+  "production": "chaque fichier au verset retrouvé dans le fichier de sourate par corrélation de la forme d'onde (2 kHz, affinée à 8 kHz) ; bornes = coupes de l'éditeur, début + 30 ms et fin − 150 ms (marges que l'application ajoute)",
+  "examen": {
+    "75:26": "autre prise (onde 0.45, enveloppe 0.83)",
+    "75:27": "autre prise (onde 0.10, enveloppe 0.00)"
+  },
+  "voisins": {},
+  "couverture": {
+    "versets": 6236,
+    "versets_avec_mots": 6219
+  },
+  "mots": {
+    "nom": "quran-word-align, Voltaro Studio",
+    "jeu": "quran-word-timings-mp3quran v3.8, récitateur « qatami »",
+    "adresse": "https://github.com/voltarostudio/quran-word-align",
+    "licence": "CC BY 4.0",
+    "credit": "Word timings: quran-word-align by Voltaro Studio (CC-BY 4.0), on recordings from mp3quran.net.",
+    "modifications": "première prise de chaque mot, reprises à part, mots de confiance inférieure à 0.3 laissés de côté, numérotation de Quran.com en 15:7"
+  }
+}

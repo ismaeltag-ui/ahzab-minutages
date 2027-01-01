@@ -66,9 +66,9 @@ VOIX = {
     "husary-mujawwad": ("Husary_Mujawwad_64kbps", "mahmoud-husary/r2/", 119, "Mahmoud Khalil Al-Husary (mujawwad)", "onde"),
     "jibreel": ("Muhammad_Jibreel_128kbps", "muhammad-jibreel/r1/", 111, "Muhammad Jibreel", "onde"),
     "abdulkareem": ("Muhammad_AbdulKareem_128kbps", "muhammad-abdulkareem/r1/", 115, "Muhammad AbdulKareem", "onde"),
-    "qatami": ("Nasser_Alqatami_128kbps", "nasser-qatami/r1/", 0, "Nasser Al-Qatami", "onde"),
-    "hudhaify": ("Hudhaify_128kbps", "ali-hudhaifi/r1/", 0, "Ali Al-Hudhaify", "onde"),
-    "budair": ("Salah_Al_Budair_128kbps", "salah-budair/r1/", 0, "Salah Al-Budair", "onde"),
+    "qatami": ("Nasser_Alqatami_128kbps", "nasser-qatami/r1/", 86, "Nasser Al-Qatami", "onde"),
+    "hudhaify": ("Hudhaify_128kbps", "ali-hudhaifi/r1/", 74, "Ali Al-Hudhaify", "onde"),
+    "budair": ("Salah_Al_Budair_128kbps", "salah-budair/r1/", 43, "Salah Al-Budair", "onde"),
     "matroud": ("Abdullah_Matroud_128kbps", "abdullah-matrood/r1/", 0, "Abdullah Al-Matroud", "onde"),
 }
 
@@ -578,6 +578,9 @@ SECOURS: dict[str, str] = {
     "bukhatir": "voltaro-bukhatir",
     "husary-mujawwad": "voltaro-husary-mujawwad",
     "jibreel": "aligne-jibreel",
+    "qatami": "voltaro-qatami",
+    "sahl-yassin": "voltaro-sahl-yassin",
+    "ali-jaber": "voltaro-ali-jaber",
 }
 LOIN_MS = 3000
 # La table de Voltaro part jusqu'à 17 s trop tard chez Al-Husary mujawwad : ses longues
@@ -585,7 +588,9 @@ LOIN_MS = 3000
 # `aligne-jibreel` part après une phrase redite que le fichier au verset garde (17:41, 6,1 s).
 LOIN_VOIX = {"husary-mujawwad": 17000, "jibreel": 7000,
 # `voltaro-bukhatir` rattache au verset d'avant la phrase redite que le fichier au verset garde (44:42, 4 s ; 35:37, 7,5 s).
-             "bukhatir": 8000}
+             "bukhatir": 8000,
+# Passages redits : Voltaro garde l'une des prises, le fichier au verset l'autre ; l'onde (0,95 et plus) tranche.
+             "qatami": 30000, "sahl-yassin": 50000, "ali-jaber": 25000}
 
 
 def _secours(voix: str, s: int) -> list:
