@@ -104,6 +104,7 @@ VOIX = {
 # Que personne ne minute : les mots sont placés ici avec le même outil.
 LOCALES = {
     "voltaro-achoura-warsh": ("achoura-warsh", "Abdul Muttalib Ibn Achoura", "warsh", "archive.org, 45 sourates, voie d'al-Asbahani"),
+    "voltaro-saadi-warsh": ("saadi-warsh", "Jaafar As-Saadi", "warsh", "archive.org, 23 sourates, studio Abou Othman pour les 19 premières"),
     "voltaro-bentahar": ("bentahar", "Ibrahim Bentahar", "hafs", "chaîne YouTube @ibrahim.bentahar, avec son accord"),
     "voltaro-bentahar-warsh": ("bentahar-warsh", "Ibrahim Bentahar", "warsh", "chaîne YouTube @ibrahim.bentahar, avec son accord"),
     "voltaro-maslati-qalun": ("maslati-qalun", "Nour Al-Din Al-Maslati", "qalun", "mp3quran.net, lecture 10927"),
