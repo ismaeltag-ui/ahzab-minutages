@@ -343,6 +343,12 @@ DOUTEUX = {
     ("qatami", 79): (38,),
     ("qatami", 82): (7, 11),
     ("qatami", 83): (34,),
+    # Passages que l'imam ne récite pas dans cet enregistrement (texte entendu sur les
+    # 23 sourates contre le mushaf, 2027-01-01) : d'une moitié de 2:148 à une moitié de
+    # 2:149, la fin de 3:178, et 9:43 en entier.
+    ("saadi-warsh", 2): (148, 149),
+    ("saadi-warsh", 3): (178,),
+    ("saadi-warsh", 9): (43,),
 }
 
 
