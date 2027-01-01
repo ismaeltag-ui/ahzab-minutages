@@ -66,6 +66,9 @@ VOIX = {
     "reporte-qasim": ("abdulmohsen-qasim", "Abdulmohsen Al-Qasim"),
     "reporte-bukhatir": ("bukhatir", "Salah Bukhatir"),
     "reporte-husary-mujawwad": ("mahmoud-husary-mujawwad", "Mahmoud Khalil Al-Husary (mujawwad)"),
+    "reporte-qatami": ("qatami", "Nasser Al-Qatami"),
+    "reporte-sahl-yassin": ("sahl-yassin", "Sahl Yassin"),
+    "reporte-ali-jaber": ("ali-jaber", "Ali Jaber"),
     # Hafs : versets et mots.
     "voltaro-johany": ("juhani", "Abdullah Al-Juhany"),
     "voltaro-baleela": ("baleela", "Bandar Baleela"),
@@ -82,6 +85,8 @@ VOIX = {
     "voltaro-basfar": ("basfar", "Abdullah Basfar"),
     "voltaro-ayyoub": ("ayyub", "Muhammad Ayyoub"),
     "voltaro-akhdar": ("ibrahim-akhdar", "Ibrahim Al-Akhdar"),
+    "voltaro-dussary": ("yasser-dosari", "Yasser Ad-Dussary"),
+    "voltaro-tunaiji": ("khalifa-tunaiji", "Khalifa At-Tunaiji"),
     "voltaro-husary-mujawwad": ("mahmoud-husary-mujawwad", "Mahmoud Khalil Al-Husary (mujawwad)"),
     # Warsh, Qālūn, Shuʿba : voix nouvelles.
     "voltaro-iraoui-warsh": ("muhammad-iraoui-warsh", "Muhammad Al-Iraoui"),
@@ -133,6 +138,22 @@ REEMBALLES = {"abdulmohsen-qasim", "marwan-akri-qalun", "muhammad-qeniwa-qalun",
 # Versets que Voltaro n'a pas placés, sur des voix sans fichier au verset : le
 # son entre leurs deux voisins, écouté seul par le même aligneur (2026-12-22).
 REPARES = {
+    # Al-Budair redit deux ou trois versets d'affilée, et Voltaro mêlait les prises : la
+    # première prise entière de chacun, relue lettre à lettre (2027-01-01).
+    ("salah-budair", 20): {
+        "25": [[1, 171040, 171600, 0.667], [2, 171600, 172040, 0.667], [3, 172040, 172600, 0.667], [4, 172600, 172960, 0.666], [5, 172960, 174760, 0.701]],
+        "26": [[1, 174800, 175640, 0.732], [2, 175640, 175960, 0.727], [3, 175960, 179400, 0.614]],
+        "33": [[1, 233440, 233800, 0.673], [2, 233800, 234960, 0.86], [3, 234960, 241700, 0.788]],
+    },
+    ("salah-budair", 36): {
+        "61": [[1, 573880, 574400, 0.652], [2, 574400, 578760, 0.47], [3, 578800, 579960, 0.893], [4, 579960, 581080, 0.999], [5, 581080, 583900, 0.732]],
+    },
+    ("salah-budair", 70): {
+        "22": [[1, 95200, 95600, 0.584], [2, 95600, 97500, 0.829]],
+        "23": [[1, 97560, 98640, 0.779], [2, 98640, 99040, 0.932], [3, 99040, 99600, 0.774], [4, 99600, 100880, 0.755], [5, 100880, 104400, 0.707]],
+    },
+    # « والطور » s'arrêtait avant sa dernière lettre (ر à 5,4 s, و du suivant à 5,6 s)
+    ("salah-budair", 52): {"1": [[1, 4640, 5560, 0.432]], "2": [[1, 5580, 6880, 0.744], [2, 6880, 8160, 0.943]]},
     # le dernier mot de 109:5 couvrait tout 109:6 ; le souffle est à 34,0 s
     ("marwan-akri-qalun", 109): {
         "5": [[1, 29480, 30120, 0.642], [2, 30120, 31520, 0.909], [3, 31520, 32880, 0.656], [4, 32880, 33080, 0.582], [5, 33080, 33950, 0.394]],
@@ -334,8 +355,6 @@ def _montee(g: np.ndarray, debut: int, fin: int) -> tuple[float, int]:
 # autres voix (plus de 2,5 fois, ou moins de la moitié) : bornes non sûres,
 # l'application y lit le fichier au verset.
 DOUTEUX = {
-    ("salah-budair", 20): (26, 33),
-    ("salah-budair", 36): (61,),
     ("bukhatir", 53): (59,),
     ("qatami", 26): (119, 120),
     ("qatami", 44): (46,),
